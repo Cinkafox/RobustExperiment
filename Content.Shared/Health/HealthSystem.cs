@@ -1,4 +1,7 @@
-﻿namespace Content.Shared.Health;
+﻿using Content.Shared.Physics.Components;
+using Content.Shared.Physics.Data;
+
+namespace Content.Shared.Health;
 
 public sealed partial class HealthSystem : EntitySystem
 {
@@ -7,6 +10,17 @@ public sealed partial class HealthSystem : EntitySystem
         base.Initialize();
         
         SubscribeLocalEvent<HealthComponent, ComponentInit>(OnCompInit);
+        SubscribeLocalEvent<HealthComponent, CollideObjectEvent>(OnCollide);
+    }
+
+    // TODO: make some cool logic later
+    private void OnCollide(Entity<HealthComponent> ent, ref CollideObjectEvent args)
+    {
+        var totalForceSquared = args.CollidedEntity.Comp.LinearForce.LengthSquared();
+        if (totalForceSquared >= 7000)
+        {
+            ChangeHealth(ent.Owner, - totalForceSquared / 1000);
+        }
     }
 
     private void OnCompInit(Entity<HealthComponent> ent, ref ComponentInit args)
@@ -40,6 +54,8 @@ public sealed partial class HealthSystem : EntitySystem
             var ev = new OnEntityHealthStatusEvent(HealthStatus.Alive);
             RaiseLocalEvent(ent, ev);
         }
+        
+        Dirty(ent);
     }
 }
 
