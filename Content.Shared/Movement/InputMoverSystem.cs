@@ -6,6 +6,7 @@ using Content.Shared.Transform;
 using Content.Shared.Utils;
 using Robust.Shared.Input;
 using Robust.Shared.Input.Binding;
+using Transform3dComponent = Content.Shared.Transform.Components.Transform3dComponent;
 
 namespace Content.Shared.Movement;
 

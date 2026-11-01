@@ -2,7 +2,7 @@
 using Content.Shared.Utils;
 using Robust.Shared.Animations;
 
-namespace Content.Shared.Transform;
+namespace Content.Shared.Transform.Components;
 
 public partial class Transform3dComponent
 {
@@ -58,6 +58,10 @@ public partial class Transform3dComponent
                 return;
 
             _localRotation = Quaternion.Normalize(value);
+
+            var yaw = value.ToEulerAngle().Yaw;
+            TransformEngineSystem.SetLocalRotation(Owner, yaw);
+            
             MarkDirtyRecursive(nameof(LocalRotation));
         }
     }
@@ -93,6 +97,7 @@ public partial class Transform3dComponent
                 return;
 
             _localPosition = value;
+            TransformEngineSystem.SetLocalPosition(Owner, new Vector2(value.X, value.Z));
             MarkDirtyRecursive(nameof(LocalPosition));
         }
     }

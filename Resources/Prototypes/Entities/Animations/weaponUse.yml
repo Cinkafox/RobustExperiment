@@ -5,7 +5,7 @@
     looped: false
     tracks:
       - bone: left-shoulder
-        componentType: Content.Shared.Transform.Transform3dComponent
+        componentType: Content.Shared.Transform.Components.Transform3dComponent
         property: LocalAngleAsVector
         keyFrames:
           - keyTime: 0
@@ -22,7 +22,7 @@
     looped: false
     tracks:
       - bone: left-shoulder
-        componentType: Content.Shared.Transform.Transform3dComponent
+        componentType: Content.Shared.Transform.Components.Transform3dComponent
         property: LocalAngleAsVector
         keyFrames:
           - keyTime: 0
@@ -35,7 +35,7 @@
     looped: false
     tracks:
       - bone: left-shoulder
-        componentType: Content.Shared.Transform.Transform3dComponent
+        componentType: Content.Shared.Transform.Components.Transform3dComponent
         property: LocalAngleAsVector
         keyFrames:
           - keyTime: 0

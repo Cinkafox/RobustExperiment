@@ -1,8 +1,9 @@
 ﻿using System.Numerics;
 using Content.Shared.Utils;
 using Robust.Shared.GameStates;
+using Robust.Shared.Map.Components;
 
-namespace Content.Shared.Transform;
+namespace Content.Shared.Transform.Components;
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(fieldDeltas:true)]
 public sealed partial class Transform3dComponent : Component
@@ -20,6 +21,17 @@ public sealed partial class Transform3dComponent : Component
     private bool MatricesDirty { get; set; }
     private Matrix4x4 _localMatrix = Matrix4x4.Identity;
     private Matrix4x4 _invLocalMatrix = Matrix4x4.Identity;
+    
+    private TransformComponent ProxyComponent => _entMan.GetComponent<TransformComponent>(Owner);
+
+    private SharedTransformSystem TransformEngineSystem
+    {
+        get
+        {
+            field ??= _entMan.System<SharedTransformSystem>();
+            return field;
+        }
+    }
 
     [ViewVariables, AutoNetworkedField]
     public EntityUid ParentUid
@@ -43,12 +55,19 @@ public sealed partial class Transform3dComponent : Component
                 if (_entMan.TryGetComponent<Transform3dComponent>(_parent, out var newParent))
                     newParent._children.Add(Owner);
                 IsRooted = false;
+                
+                if (_entMan.HasComponent<MapComponent>(_parent))
+                {
+                    TransformEngineSystem.SetParent(Owner, _parent);
+                }
             }
             else
             {
                 IsRooted = true;
+                TransformEngineSystem.SetParent(Owner, _parent);
             }
 
+            _entMan.DirtyField(Owner, ProxyComponent, nameof(ParentUid));
             _entMan.DirtyField(Owner, this, nameof(ParentUid));
         }
     }
@@ -59,6 +78,7 @@ public sealed partial class Transform3dComponent : Component
     {
         if (fieldName != null && dirtyNetwork)
         {
+            _entMan.DirtyField(Owner, this, fieldName);
             _entMan.DirtyField(Owner, this, fieldName);
         }
 

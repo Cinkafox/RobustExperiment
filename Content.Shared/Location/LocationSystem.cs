@@ -1,7 +1,10 @@
 ﻿using Content.Shared.Physics.Components;
 using Content.Shared.Transform;
+using Content.Shared.Transform.Components;
+using Content.Shared.Transform.Systems;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
+using Transform3dComponent = Content.Shared.Transform.Components.Transform3dComponent;
 
 namespace Content.Shared.Location;
 

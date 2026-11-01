@@ -1,5 +1,6 @@
 using Content.Shared.Physics.Components;
 using Content.Shared.Transform;
+using Transform3dComponent = Content.Shared.Transform.Components.Transform3dComponent;
 
 namespace Content.Shared.Physics.Systems;
 

@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Shared.Mouse;
 using Content.Shared.Transform;
 using Content.Shared.Utils;
+using Transform3dComponent = Content.Shared.Transform.Components.Transform3dComponent;
 
 namespace Content.Shared.Camera;
 

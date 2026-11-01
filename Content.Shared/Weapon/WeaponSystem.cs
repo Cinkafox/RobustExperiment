@@ -8,6 +8,7 @@ using Content.Shared.Transform;
 using Content.Shared.Utils;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
+using Transform3dComponent = Content.Shared.Transform.Components.Transform3dComponent;
 
 namespace Content.Shared.Weapon;
 

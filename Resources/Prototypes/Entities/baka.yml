@@ -35,6 +35,9 @@
 - type: entity
   id: testConstr
   components:
+    - type: AutoAudioPlay
+      sound:
+        path: "/Audio/Proj.wav"
     - type: Model
       currentMesh:
         path: "/Models/car/body.obj"

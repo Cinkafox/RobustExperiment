@@ -7,6 +7,7 @@ using Content.Shared.Utils;
 using Robust.Client;
 using Robust.Client.Player;
 using Robust.Shared.Timing;
+using Transform3dComponent = Content.Shared.Transform.Components.Transform3dComponent;
 
 namespace Content.Client.Mouse;
 

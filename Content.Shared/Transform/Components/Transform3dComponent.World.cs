@@ -2,7 +2,8 @@
 using Content.Shared.Utils;
 using Robust.Shared.Animations;
 using Robust.Shared.Utility;
-namespace Content.Shared.Transform;
+
+namespace Content.Shared.Transform.Components;
 
 public partial class Transform3dComponent
 {
@@ -17,7 +18,7 @@ public partial class Transform3dComponent
         get
         {
             var parent = _parent;
-            var xformQuery = _entMan.GetEntityQuery<Transform3dComponent>();
+            var xformQuery = _entMan.GetEntityQuery<Components.Transform3dComponent>();
             var scale = _localScale;
 
             while (parent.IsValid())
@@ -36,7 +37,7 @@ public partial class Transform3dComponent
 
             if (_parent.IsValid())
             {
-                var parentXform = _entMan.GetComponent<Transform3dComponent>(_parent);
+                var parentXform = _entMan.GetComponent<Components.Transform3dComponent>(_parent);
                 parentScale = parentXform.WorldScale;
             }
 
@@ -62,7 +63,7 @@ public partial class Transform3dComponent
         get
         {
             var parent = _parent;
-            var xformQuery = _entMan.GetEntityQuery<Transform3dComponent>();
+            var xformQuery = _entMan.GetEntityQuery<Components.Transform3dComponent>();
             var rotation = _localRotation;
 
             while (parent.IsValid())
@@ -80,7 +81,7 @@ public partial class Transform3dComponent
 
             if (_parent.IsValid())
             {
-                var parentXform = _entMan.GetComponent<Transform3dComponent>(_parent);
+                var parentXform = _entMan.GetComponent<Components.Transform3dComponent>(_parent);
                 parentRot = parentXform.WorldRotation;
             }
             LocalRotation = Quaternion.Multiply(Quaternion.Inverse(parentRot), value);
@@ -100,7 +101,7 @@ public partial class Transform3dComponent
             if (!IsRooted)
             {
                 // parent coords to world coords
-                return Vector3.Transform(_localPosition, _entMan.GetComponent<Transform3dComponent>(ParentUid).WorldMatrix);
+                return Vector3.Transform(_localPosition, _entMan.GetComponent<Components.Transform3dComponent>(ParentUid).WorldMatrix);
             }
 
             return Vector3.Zero;
@@ -114,7 +115,7 @@ public partial class Transform3dComponent
             }
 
             // world coords to parent coords
-            var newPos = Vector3.Transform(value, _entMan.GetComponent<Transform3dComponent>(ParentUid).InvWorldMatrix);
+            var newPos = Vector3.Transform(value, _entMan.GetComponent<Components.Transform3dComponent>(ParentUid).InvWorldMatrix);
 
             LocalPosition = newPos;
         }
@@ -127,7 +128,7 @@ public partial class Transform3dComponent
     {
         get
         {
-            var xformQuery = _entMan.GetEntityQuery<Transform3dComponent>();
+            var xformQuery = _entMan.GetEntityQuery<Components.Transform3dComponent>();
             var parent = _parent;
             var myMatrix = LocalMatrix;
 
@@ -152,7 +153,7 @@ public partial class Transform3dComponent
     {
         get
         {
-            var xformQuery = _entMan.GetEntityQuery<Transform3dComponent>();
+            var xformQuery = _entMan.GetEntityQuery<Components.Transform3dComponent>();
             var parent = _parent;
             var myMatrix = InvLocalMatrix;
 

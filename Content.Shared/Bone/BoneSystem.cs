@@ -1,7 +1,9 @@
 using System.Numerics;
 using Content.Shared.Camera;
 using Content.Shared.Transform;
+using Content.Shared.Transform.Systems;
 using Content.Shared.Utils;
+using Transform3dComponent = Content.Shared.Transform.Components.Transform3dComponent;
 
 namespace Content.Shared.Bone;
 

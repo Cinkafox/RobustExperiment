@@ -1,16 +1,13 @@
-﻿using Robust.Shared.GameStates;
-using Robust.Shared.Serialization;
-
-namespace Content.Shared.Transform;
+﻿namespace Content.Shared.Transform.Systems;
 
 public sealed partial class Transform3dSystem : EntitySystem
 {
-    private EntityQuery<Transform3dComponent> _xformQuery;
+    private EntityQuery<Components.Transform3dComponent> _xformQuery;
 
     public override void Initialize()
     {
         base.Initialize();
-        _xformQuery = GetEntityQuery<Transform3dComponent>();
+        _xformQuery = GetEntityQuery<Components.Transform3dComponent>();
         EntityManager.ComponentAdded += EntityManagerOnComponentAdded;
     }
     
@@ -23,7 +20,7 @@ public sealed partial class Transform3dSystem : EntitySystem
     {
         if (obj.BaseArgs.Component is TransformComponent)
         {
-            AddComp<Transform3dComponent>(obj.BaseArgs.Owner);
+            AddComp<Components.Transform3dComponent>(obj.BaseArgs.Owner);
         }
     }
 }

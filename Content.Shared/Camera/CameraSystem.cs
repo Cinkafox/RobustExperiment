@@ -2,8 +2,10 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Shared.Bone;
 using Content.Shared.Transform;
+using Content.Shared.Transform.Systems;
 using Content.Shared.Utils;
 using Robust.Shared.Timing;
+using Transform3dComponent = Content.Shared.Transform.Components.Transform3dComponent;
 
 namespace Content.Shared.Camera;
 

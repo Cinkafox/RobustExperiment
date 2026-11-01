@@ -5,11 +5,13 @@ using Content.Shared.Physics.Constraints;
 using Content.Shared.Physics.Data;
 using Content.Shared.Physics.Systems;
 using Content.Shared.Transform;
+using Content.Shared.Transform.Systems;
 using Content.Shared.Utils;
 using Robust.Shared.Input;
 using Robust.Shared.Input.Binding;
 using Robust.Shared.Player;
 using Robust.Shared.Timing;
+using Transform3dComponent = Content.Shared.Transform.Components.Transform3dComponent;
 
 namespace Content.Shared.Items;
 

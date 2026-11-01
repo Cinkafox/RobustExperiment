@@ -1,11 +1,11 @@
 ﻿using Content.Shared.Utils;
 using Robust.Shared.Utility;
 
-namespace Content.Shared.Transform;
+namespace Content.Shared.Transform.Systems;
 
 public sealed partial class Transform3dSystem
 {
-    private void SetWorldPositionRotationInternal(EntityUid uid, Vector3 localPos, EulerAngles? localRot = null, Transform3dComponent? component = null)
+    private void SetWorldPositionRotationInternal(EntityUid uid, Vector3 localPos, EulerAngles? localRot = null, Components.Transform3dComponent? component = null)
     {
         if (!_xformQuery.Resolve(uid, ref component))
             return;
@@ -24,7 +24,7 @@ public sealed partial class Transform3dSystem
         }
     }
 
-    private (Vector3 pos, EulerAngles rot) GetWorldPositionRotation(Transform3dComponent xform, EntityQuery<Transform3dComponent> xformQuery)
+    private (Vector3 pos, EulerAngles rot) GetWorldPositionRotation(Components.Transform3dComponent xform, EntityQuery<Components.Transform3dComponent> xformQuery)
     {
         return (xform.WorldPosition, xform.WorldAngle);
     }

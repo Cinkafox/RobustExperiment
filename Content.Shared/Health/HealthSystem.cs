@@ -17,7 +17,7 @@ public sealed partial class HealthSystem : EntitySystem
     private void OnCollide(Entity<HealthComponent> ent, ref CollideObjectEvent args)
     {
         var totalForceSquared = args.CollidedEntity.Comp.LinearForce.LengthSquared();
-        if (totalForceSquared >= 7000)
+        if (totalForceSquared >= 17000)
         {
             ChangeHealth(ent.Owner, - totalForceSquared / 1000);
         }

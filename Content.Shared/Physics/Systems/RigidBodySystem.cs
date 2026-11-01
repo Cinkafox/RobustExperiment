@@ -2,6 +2,7 @@
 using Content.Shared.Transform;
 using Robust.Shared.Reflection;
 using Robust.Shared.Sandboxing;
+using Transform3dComponent = Content.Shared.Transform.Components.Transform3dComponent;
 
 namespace Content.Shared.Physics.Systems;
 

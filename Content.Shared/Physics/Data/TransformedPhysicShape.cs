@@ -1,6 +1,7 @@
 ﻿using Content.Shared.Transform;
 using Content.Shared.Utils;
 using IPhysicShape = Content.Shared.Physics.Shapes.IPhysicShape;
+using Transform3dComponent = Content.Shared.Transform.Components.Transform3dComponent;
 
 namespace Content.Shared.Physics.Data;
 

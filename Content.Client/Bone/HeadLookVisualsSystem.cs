@@ -2,6 +2,7 @@ using Content.Shared.Bone;
 using Content.Shared.Camera;
 using Content.Shared.Transform;
 using Robust.Client.Player;
+using Transform3dComponent = Content.Shared.Transform.Components.Transform3dComponent;
 
 namespace Content.Client.Bone;
 

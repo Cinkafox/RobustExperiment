@@ -1,15 +1,15 @@
 ﻿using Robust.Shared.Utility;
 
-namespace Content.Shared.Transform;
+namespace Content.Shared.Transform.Systems;
 
 public sealed partial class Transform3dSystem
 {
-    public Transform3dComponent? GetParent(EntityUid uid)
+    public Components.Transform3dComponent? GetParent(EntityUid uid)
     {
         return GetParent(_xformQuery.GetComponent(uid));
     }
 
-    public Transform3dComponent? GetParent(Transform3dComponent xform)
+    public Components.Transform3dComponent? GetParent(Components.Transform3dComponent xform)
     {
         if (!xform.ParentUid.IsValid())
             return null;
@@ -26,12 +26,12 @@ public sealed partial class Transform3dSystem
         SetParent(uid, _xformQuery.GetComponent(uid), parent, _xformQuery);
     }
 
-    public void SetParent(EntityUid uid, Transform3dComponent xform, EntityUid parent, Transform3dComponent? parentXform = null)
+    public void SetParent(EntityUid uid, Components.Transform3dComponent xform, EntityUid parent, Components.Transform3dComponent? parentXform = null)
     {
         SetParent(uid, xform, parent, _xformQuery, parentXform);
     }
 
-    public void SetParent(EntityUid uid, Transform3dComponent xform, EntityUid parent, EntityQuery<Transform3dComponent> xformQuery, Transform3dComponent? parentXform = null)
+    public void SetParent(EntityUid uid, Components.Transform3dComponent xform, EntityUid parent, EntityQuery<Components.Transform3dComponent> xformQuery, Components.Transform3dComponent? parentXform = null)
     {
         DebugTools.AssertOwner(uid, xform);
         if (xform.ParentUid == parent)
@@ -43,7 +43,7 @@ public sealed partial class Transform3dSystem
             return;
         }
 
-        parentXform = EnsureComp<Transform3dComponent>(parent);
+        parentXform = EnsureComp<Components.Transform3dComponent>(parent);
 
         RaiseLocalEvent(uid, new OnEntityAttachingEvent());
 
@@ -63,7 +63,7 @@ public sealed partial class Transform3dSystem
         SetWorldPositionRotationInternal(uid, localPos, localRot);
     }
     
-    public void DetachEntity(EntityUid uid, Transform3dComponent xform)
+    public void DetachEntity(EntityUid uid, Components.Transform3dComponent xform)
     {
         var parentUid = xform.ParentUid;
         var parentXform = _xformQuery.GetComponent(parentUid);
