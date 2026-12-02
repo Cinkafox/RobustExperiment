@@ -6,6 +6,7 @@ using Content.Shared.Transform;
 using Content.Shared.Utils;
 using Robust.Client;
 using Robust.Client.Player;
+using Robust.Shared.Network;
 using Robust.Shared.Timing;
 using Transform3dComponent = Content.Shared.Transform.Components.Transform3dComponent;
 
@@ -17,6 +18,7 @@ public sealed partial class PlayerMouseInputSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPlayerManager _playerManager = default!;
     [Dependency] private CameraMouseSystem _cameraMouse = default!;
+    [Dependency] private INetManager _netManager = default!;
 
     private const float AutoTurnSmoothing = 0.15f;
     private const uint HistoryLength = 300;
@@ -96,7 +98,9 @@ public sealed partial class PlayerMouseInputSystem : EntitySystem
             return;
 
         _lastSentState = state;
-        RaiseNetworkEvent(new LookStateEvent(_timing.CurTick, look, bodyYaw));
+        
+        if(_netManager.IsConnected)
+            RaiseNetworkEvent(new LookStateEvent(_timing.CurTick, look, bodyYaw));
     }
 
     private static void AutoTurn(MouseCameraMoveComponent mouse, Transform3dComponent transform,

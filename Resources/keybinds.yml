@@ -305,3 +305,9 @@ binds:
   - function: CarBreakAction
     type: State
     key: Space
+  - function: CarExitAction
+    type: State
+    key: E
+  - function: PlayerUseInteractable
+    type: State
+    key: E

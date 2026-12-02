@@ -15,6 +15,7 @@ public sealed class ContentContexts
         human.AddFunction(ContentKeyFunctions.PlayerJumpAction);
         human.AddFunction(ContentKeyFunctions.PlayerDropItemAction);
         human.AddFunction(ContentKeyFunctions.ChatFocusAction);
+        human.AddFunction(ContentKeyFunctions.PlayerUseInteractable);
         human.AddFunction(EngineKeyFunctions.Use);
         human.AddFunction(EngineKeyFunctions.UseSecondary);
         
@@ -24,5 +25,6 @@ public sealed class ContentContexts
         car.AddFunction(ContentKeyFunctions.CarMoveLeftAction);
         car.AddFunction(ContentKeyFunctions.CarMoveRightAction);
         car.AddFunction(ContentKeyFunctions.CarBreak);
+        car.AddFunction(ContentKeyFunctions.CarExit);
     }
 } 

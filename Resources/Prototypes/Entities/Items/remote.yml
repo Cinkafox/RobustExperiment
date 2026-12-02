@@ -7,9 +7,6 @@
         rotation: 90,0,0
         offset: -8.25,7,-0.35
         scale: 0.3,0.3,0.3
-    - type: Collectible
-      rotation: 0,270,270
-      position: 0.4,0,-0.2
     - type: RigidBody
       friction: 3
       restitution: 0.1
@@ -17,4 +14,5 @@
       shape:
         !type:BoxShape
         halfExtents: 0.5,0.5,0.5
+    - type: Interactable
     - type: CarRemoteController

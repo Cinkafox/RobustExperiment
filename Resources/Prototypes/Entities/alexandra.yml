@@ -32,6 +32,12 @@
   - type: BoneCompound
     compoundEntId: alexandraSkeleton
     offset: 0,-1.2,0
+  - type: InteractionMaster
+    interactableAreaShape:
+      !type:BoxShape
+      halfExtents: 0.2, 0.2, 3
+    offset: 0,0,4
+    attachToBone: head
   - type: RagdolizeOnDead
     bonePhysics:
       torso:

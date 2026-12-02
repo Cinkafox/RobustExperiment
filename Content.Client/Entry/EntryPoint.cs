@@ -20,8 +20,6 @@ public sealed partial class EntryPoint : GameClient
     [Dependency] private IGameController _gameController = default!;
     [Dependency] private ConfigurationUIManager _configurationUiManager = default!;
     
-    public bool IsSingleplayer = false;
-    
     public override void PreInit()
     {
         ClientIoC.Register(Dependencies);

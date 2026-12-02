@@ -70,6 +70,18 @@ public sealed partial class GameViewport : Control
     private readonly ShaderInstance _skyInstance;
     
     public readonly DrawingInstance DrawingInstance;
+
+    private List<IContentOverlay> _overlays = [];
+
+    public void AddOverlay(IContentOverlay overlay)
+    {
+        _overlays.Add(overlay);
+    }
+
+    public void RemoveOverlay(IContentOverlay overlay)
+    {
+        _overlays.Remove(overlay);
+    }
     
     public GameViewport()
     {
@@ -150,6 +162,11 @@ public sealed partial class GameViewport : Control
         using (_profManager.Group("3d"))
         {
             Draw3d(handle);
+        }
+
+        foreach (var overlay in _overlays)
+        {
+           overlay.Draw(new ContentOverlayArgs(handle, PixelSizeBox));
         }
     }
 
