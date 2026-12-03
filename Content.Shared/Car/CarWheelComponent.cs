@@ -32,4 +32,5 @@ public sealed partial class CarRemoteControllerComponent : Component
 public sealed partial class PlayerActiveCarRemoteControlComponent : Component
 {
     [ViewVariables, AutoNetworkedField] public EntityUid Car;
+    [ViewVariables, AutoNetworkedField] public Vector3 LocalPosition;
 }

@@ -31,6 +31,7 @@ public sealed partial class RigidBodySystem
         public Vector3 AabbExtents;
         public Vector3 AabbMin;
         public Vector3 AabbMax;
+        public EntityUid Parent;
     }
 
     private struct SweepEntry : IComparable<SweepEntry>
@@ -123,6 +124,7 @@ public sealed partial class RigidBodySystem
         entry.WorldPosition = entry.Xform.WorldPosition;
         entry.WorldRotation = entry.Xform.WorldRotation;
         entry.WorldScale = entry.Xform.WorldScale;
+        entry.Parent = entry.Xform.ParentUid;
         entry.AabbExtents = GetAabbExtents(entry.Body.Shape, entry.WorldRotation, entry.WorldScale);
         entry.AabbMin = entry.WorldPosition - entry.AabbExtents;
         entry.AabbMax = entry.WorldPosition + entry.AabbExtents;

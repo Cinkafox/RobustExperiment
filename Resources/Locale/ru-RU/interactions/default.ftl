@@ -1,0 +1,1 @@
+interaction-message-default = Взаимодействовать

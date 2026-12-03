@@ -40,7 +40,7 @@ public sealed partial class ClientInteractionSystem : EntitySystem
     private void OnSelected(EntityUid uid, InteractableComponent component, InteractableSelectEvent args)
     {
         if(args.InteractedBy != _player) return;
-        _overlay?.CurrText = component.InteractionMessage;
+        _overlay?.CurrText = Loc.GetString(component.InteractionMessage);
     }
 
     private void OnLocalPlayerDeattached(EntityUid obj)

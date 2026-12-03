@@ -70,6 +70,9 @@ public sealed partial class RigidBodySystem
                 if ((!a.Dynamic && !b.Dynamic) || (!a.Predicted && !b.Predicted))
                     continue;
 
+                if (a.Parent != b.Parent)
+                    continue; // TODO: Rewrite physics for map separation!
+                
                 if (!AabbOverlaps(in a, in b))
                     continue;
 

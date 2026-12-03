@@ -166,7 +166,7 @@ public sealed partial class GameViewport : Control
 
         foreach (var overlay in _overlays)
         {
-           overlay.Draw(new ContentOverlayArgs(handle, PixelSizeBox));
+           overlay.Draw(new ContentOverlayArgs(handle, PixelSizeBox, UIScale));
         }
     }
 
