@@ -1,10 +1,8 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Shared.Bone;
-using Content.Shared.Transform;
 using Content.Shared.Transform.Systems;
 using Content.Shared.Utils;
-using Robust.Shared.Timing;
 using Transform3dComponent = Content.Shared.Transform.Components.Transform3dComponent;
 
 namespace Content.Shared.Camera;
@@ -12,7 +10,6 @@ namespace Content.Shared.Camera;
 public sealed partial class CameraSystem : EntitySystem
 {
     [Dependency] private Transform3dSystem _transform3dSystem = default!;
-    [Dependency] private IGameTiming _gameTiming = default!;
     [Dependency] private BoneSystem _boneSystem = default!;
     
     [SubscribeLocalEvent]
@@ -56,9 +53,6 @@ public sealed partial class CameraSystem : EntitySystem
 
     public void AddFollowEntity(EntityUid uid, EntityUid follow, Vector3 offset, EulerAngles rotation, bool rotateByEntity = false)
     {
-        if(!_gameTiming.IsFirstTimePredicted)
-            return;
-        
         if (!TryComp<CameraProxyComponent>(uid, out var cameraProxyComponent) ||
             !TryComp<FollowCameraComponent>(cameraProxyComponent.CameraUid, out var followComp))
             return;
@@ -67,13 +61,13 @@ public sealed partial class CameraSystem : EntitySystem
         {
             FollowBy = follow,
         });
-
-        followComp.CameraQueue.Add(follow, new FollowCameraEntry()
+        
+        followComp.CameraQueue[follow] = new FollowCameraEntry()
         {
             Offset = offset,
             Rotation = rotation,
             RotateByEntity = rotateByEntity
-        });
+        };
         
         Dirty(cameraProxyComponent.CameraUid, followComp);
     }
@@ -90,6 +84,7 @@ public sealed partial class CameraSystem : EntitySystem
         });
         
         followComp.CameraQueue.Remove(follow);
+        Dirty(cameraProxyComponent.CameraUid, followComp);
     }
 
     public bool TryGetCamera(EntityUid? uid, [NotNullWhen(true)] out Entity<CameraComponent, Transform3dComponent>? camera)

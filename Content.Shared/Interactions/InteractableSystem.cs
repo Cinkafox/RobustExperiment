@@ -23,7 +23,7 @@ public sealed partial class InteractableSystem : EntitySystem
         base.Initialize();
 
         CommandBinds.Builder
-            .Bind(ContentKeyFunctions.PlayerUseInteractable, InputCmdHandler.FromDelegate(enabled: OnUse))
+            .Bind(ContentKeyFunctions.PlayerUseInteractable, InputCmdHandler.FromDelegate(enabled: OnUse, handle:false))
             .Register<InteractableSystem>();
     }
 
@@ -44,6 +44,9 @@ public sealed partial class InteractableSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnInteractableSpawn(EntityUid uid, InteractableComponent a, ComponentInit args)
     {
+        if(!_timing.IsFirstTimePredicted)
+            return;
+        
         var sub = Spawn();
         var subPhys = AddComp<RigidBodyComponent>(sub);
         subPhys.PhysType = PhysType.Static;
@@ -53,14 +56,21 @@ public sealed partial class InteractableSystem : EntitySystem
         };
         var subComponent = AddComp<InteractableSubComponent>(sub);
         subComponent.InteractableBody = uid;
+        
+        EnsureComp<PredictionRootComponent>(sub);
+
         a.InteractableBody = sub;
         Dirty(uid, a);
         Dirty(sub, subComponent);
+        Dirty(sub, subPhys);
     }
     
     [SubscribeLocalEvent]
     private void OnInteractableMasterSpawn(EntityUid uid, InteractionMasterComponent a, ComponentInit args)
     {
+        if(!_timing.IsFirstTimePredicted)
+            return;
+        
         var sub = Spawn();
         var subPhys = AddComp<RigidBodyComponent>(sub);
         //subPhys.PhysType = PhysType.Static; // TODO: при добавлении нового физического типа поменять тут!
@@ -77,9 +87,12 @@ public sealed partial class InteractableSystem : EntitySystem
         var subComp = AddComp<InteractionSubMasterComponent>(sub);
         subComp.Attachment = attachTo;
         
+        EnsureComp<PredictionRootComponent>(sub);
+
         a.InteractableBody = sub;
         Dirty(uid, a);
         Dirty(sub, subComp);
+        Dirty(sub, subPhys);
     }
     
     [SubscribeLocalEvent]
@@ -111,6 +124,8 @@ public sealed partial class InteractableSystem : EntitySystem
         while (interactableQuery.MoveNext(out var uid, out var transform, out var interactable))
         {
             var sub = interactable.InteractableBody;
+            if(sub == EntityUid.Invalid) continue;
+            
             var subTransform = Comp<Transform3dComponent>(sub);
 
             if (subTransform.ParentUid != transform.ParentUid)
@@ -126,6 +141,8 @@ public sealed partial class InteractableSystem : EntitySystem
         while (query.MoveNext(out var uid, out var transform, out var interactionMaster))
         {
             var sub = interactionMaster.InteractableBody;
+            if(sub == EntityUid.Invalid) continue;
+            
             var subTransform = Comp<Transform3dComponent>(sub);
             var subMaster = Comp<InteractionSubMasterComponent>(sub);
             
@@ -140,34 +157,33 @@ public sealed partial class InteractableSystem : EntitySystem
             var offset = Vector3.Transform(interactionMaster.Offset, subTransform.WorldRotation);
             subTransform.WorldPosition = attachTransform.WorldPosition + offset;
             
-            // TODO: в редких случаях тут настанет пиздец..
-            // если наступит то я хуй знает, надо сравнивать по хешам сущностей внутри...
-            if (interactionMaster.ContactedUid.Count != subMaster.ContactedUid.Count)
-            {
-                foreach (var ent in subMaster.ContactedUid)
-                {
-                    if (!interactionMaster.ContactedUid.Contains(ent))
-                    {
-                        var ev = new InteractableSelectEvent(uid, ent);
-                        RaiseLocalEvent(uid, ev);
-                        RaiseLocalEvent(ent, ev);
-                    }
-                }
+            var contactsChanged = false;
 
-                foreach (var ent in interactionMaster.ContactedUid)
-                {
-                    if (!subMaster.ContactedUid.Contains(ent))
-                    {
-                        var ev = new InteractableDeselectEvent(uid, ent);
-                        RaiseLocalEvent(uid, ev);
-                        RaiseLocalEvent(ent, ev);
-                    }
-                }
-                
-                Dirty(uid, interactionMaster);
-                interactionMaster.ContactedUid = subMaster.ContactedUid.ToList();
+            foreach (var ent in subMaster.ContactedUid)
+            {
+                if (interactionMaster.ContactedUid.Contains(ent))
+                    continue;
+
+                var ev = new InteractableSelectEvent(uid, ent);
+                RaiseLocalEvent(uid, ev);
+                RaiseLocalEvent(ent, ev);
+                contactsChanged = true;
             }
-            
+
+            foreach (var ent in interactionMaster.ContactedUid)
+            {
+                if (subMaster.ContactedUid.Contains(ent))
+                    continue;
+
+                var ev = new InteractableDeselectEvent(uid, ent);
+                RaiseLocalEvent(uid, ev);
+                RaiseLocalEvent(ent, ev);
+                contactsChanged = true;
+            }
+
+            if (contactsChanged)
+                interactionMaster.ContactedUid = subMaster.ContactedUid.ToList();
+
             subMaster.ContactedUid.Clear();
         }
     }

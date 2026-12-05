@@ -6,8 +6,8 @@ namespace Content.Shared.Interactions;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class InteractableComponent : Component
 {
-    [DataField] public float InteractionRadius = 3f;
-    [DataField] public LocId InteractionMessage = "interaction-message-default";
+    [DataField, AutoNetworkedField] public float InteractionRadius = 3f;
+    [DataField, AutoNetworkedField] public LocId InteractionMessage = "interaction-message-default";
     
     [ViewVariables, AutoNetworkedField] public EntityUid InteractableBody;
 }
@@ -22,11 +22,11 @@ public sealed partial class InteractableSubComponent : Component
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class InteractionMasterComponent : Component
 {
-    [DataField(required: true)] public IPhysicShape InteractableAreaShape;
-    [DataField] public string? AttachToBone;
-    [DataField] public Vector3 Offset = Vector3.Zero;
+    [DataField(required: true), AutoNetworkedField] public IPhysicShape InteractableAreaShape;
+    [DataField, AutoNetworkedField] public string? AttachToBone;
+    [DataField, AutoNetworkedField] public Vector3 Offset = Vector3.Zero;
     
-    [ViewVariables, AutoNetworkedField] public List<EntityUid> ContactedUid = []; // last tick data
+    [ViewVariables] public List<EntityUid> ContactedUid = []; 
     [ViewVariables, AutoNetworkedField] public EntityUid InteractableBody;
 }
 
@@ -34,5 +34,5 @@ public sealed partial class InteractionMasterComponent : Component
 public sealed partial class InteractionSubMasterComponent : Component
 {
     [ViewVariables, AutoNetworkedField] public EntityUid Attachment;
-    [ViewVariables, AutoNetworkedField] public readonly List<EntityUid> ContactedUid = []; // Fresh data
+    [ViewVariables] public readonly List<EntityUid> ContactedUid = []; // Fresh data, local to each side.
 }

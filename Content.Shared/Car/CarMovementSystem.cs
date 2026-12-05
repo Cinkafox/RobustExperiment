@@ -3,7 +3,6 @@ using Content.Shared.Camera;
 using Content.Shared.EntityConstraint;
 using Content.Shared.Input;
 using Content.Shared.Interactions;
-using Content.Shared.Items;
 using Content.Shared.Movement;
 using Content.Shared.Physics.Components;
 using Content.Shared.Physics.Constraints;
@@ -33,7 +32,7 @@ public sealed partial class CarMovementSystem : EntitySystem
             .Bind(ContentKeyFunctions.CarMoveBackwardAction, new SpeedupWheelCarHandler(-1 , this))
             .Bind(ContentKeyFunctions.CarMoveLeftAction, new RotateWheelCarHandler(-1f, this))
             .Bind(ContentKeyFunctions.CarMoveRightAction, new RotateWheelCarHandler(1f, this))
-            .Bind(ContentKeyFunctions.CarExit, InputCmdHandler.FromDelegate(enabled: OnCarExit))
+            .Bind(ContentKeyFunctions.CarExit, InputCmdHandler.FromDelegate(enabled: OnCarExit, handle:false))
             .Register<CarMovementSystem>();
     }
 
@@ -46,10 +45,15 @@ public sealed partial class CarMovementSystem : EntitySystem
         
         _cameraSystem.RemoveFollowEntity(sessionAttachedEntity, activeCarRemoteControl.Car);
         RemComp<PlayerActiveCarRemoteControlComponent>(sessionAttachedEntity);
-        Comp<Transform3dComponent>(sessionAttachedEntity).LocalPosition = activeCarRemoteControl.LocalPosition;
+
+        var transformComp = Comp<Transform3dComponent>(sessionAttachedEntity);
+        transformComp.LocalPosition = activeCarRemoteControl.LocalPosition;
         _transform3DSystem.SetParent(sessionAttachedEntity, 
             Comp<Transform3dComponent>(activeCarRemoteControl.Car).ParentUid);
-        Comp<RigidBodyComponent>(sessionAttachedEntity).PhysType = PhysType.Dynamic;
+        var physComp = Comp<RigidBodyComponent>(sessionAttachedEntity);
+        physComp.PhysType = PhysType.Dynamic;
+        Dirty(sessionAttachedEntity, physComp);
+        Dirty(sessionAttachedEntity, transformComp);
     }
 
     [SubscribeLocalEvent]
@@ -87,7 +91,11 @@ public sealed partial class CarMovementSystem : EntitySystem
         
         if(carUid == EntityUid.Invalid)
             return;
-        var activeCarComp = AddComp<PlayerActiveCarRemoteControlComponent>(args.InteractedBy);
+
+        if(!_timing.IsFirstTimePredicted)
+            return;
+
+        var activeCarComp = EnsureComp<PlayerActiveCarRemoteControlComponent>(args.InteractedBy);
         activeCarComp.Car = carUid;
         _cameraSystem.AddFollowEntity(args.InteractedBy, carUid, new Vector3(6,3,2), 
             new EulerAngles(Angle.FromDegrees(15),Angle.FromDegrees(-100),0), true);
@@ -98,7 +106,12 @@ public sealed partial class CarMovementSystem : EntitySystem
         activeCarComp.LocalPosition =  interactedTransform.LocalPosition;
         interactedTransform.LocalPosition = Vector3.Zero;
         
-        Comp<RigidBodyComponent>(args.InteractedBy).PhysType = PhysType.Static;
+        var physComp = Comp<RigidBodyComponent>(args.InteractedBy);
+        physComp.PhysType = PhysType.Static;
+        
+        Dirty(args.InteractedBy, activeCarComp);
+        Dirty(args.InteractedBy, physComp);
+        Dirty(args.InteractedBy, interactedTransform);
     }
     
     [SubscribeLocalEvent]
@@ -133,6 +146,7 @@ public sealed partial class CarMovementSystem : EntitySystem
             return;
 
         wheel.Speed += dir;
+        Dirty(wheelUid, wheel);
     }
 
     public override void Update(float frameTime)

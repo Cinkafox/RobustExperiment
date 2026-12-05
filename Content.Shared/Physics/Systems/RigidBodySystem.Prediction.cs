@@ -68,6 +68,14 @@ public sealed partial class RigidBodySystem
             }
         }
 
+        // Bodies that are moved manually have no constraint/contact link to the local player,
+        // so they must be registered explicitly as prediction roots.
+        var rootQuery = AllEntityQuery<PredictionRootComponent>();
+        while (rootQuery.MoveNext(out var root, out _))
+        {
+            _predictionRoots.Add(root);
+        }
+
         BuildConstraintAdjacency();
         BuildContactAdjacency();
 
