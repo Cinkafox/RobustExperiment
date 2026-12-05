@@ -33,6 +33,7 @@ public sealed partial class CarMovementSystem : EntitySystem
             .Bind(ContentKeyFunctions.CarMoveLeftAction, new RotateWheelCarHandler(-1f, this))
             .Bind(ContentKeyFunctions.CarMoveRightAction, new RotateWheelCarHandler(1f, this))
             .Bind(ContentKeyFunctions.CarExit, InputCmdHandler.FromDelegate(enabled: OnCarExit, handle:false))
+            .Bind(ContentKeyFunctions.CarBreak, new BreakWheelCarHandler(this))
             .Register<CarMovementSystem>();
     }
 
@@ -43,6 +44,14 @@ public sealed partial class CarMovementSystem : EntitySystem
 
         var sessionAttachedEntity = session.AttachedEntity.Value;
         
+        if (TryComp<CarComponent>(activeCarRemoteControl.Car, out var carComp))
+        {
+            foreach (var wheel in carComp.Wheels)
+            {
+                SetWheelBrake(wheel, false);
+            }
+        }
+
         _cameraSystem.RemoveFollowEntity(sessionAttachedEntity, activeCarRemoteControl.Car);
         RemComp<PlayerActiveCarRemoteControlComponent>(sessionAttachedEntity);
 
@@ -119,6 +128,23 @@ public sealed partial class CarMovementSystem : EntitySystem
     {
         args.Handled = true;
     }
+    
+    public void DoBreakWheel(EntityUid wheelUid, bool doBreak)
+    {
+        if (!_timing.IsFirstTimePredicted)
+            return;
+
+        SetWheelBrake(wheelUid, doBreak);
+    }
+
+    private void SetWheelBrake(EntityUid wheelUid, bool doBreak)
+    {
+        if(!TryComp<CarWheelComponent>(wheelUid, out var wheelComponent)) 
+            return;
+        
+        wheelComponent.IsBreaking = doBreak;
+        Dirty(wheelUid, wheelComponent);
+    }
 
     public void RotateWheel(EntityUid wheelUid, EntityUid carUid, float dir)
     {
@@ -154,7 +180,20 @@ public sealed partial class CarMovementSystem : EntitySystem
         var query = EntityQueryEnumerator<CarWheelComponent, RigidBodyComponent>();
         while (query.MoveNext(out var uid, out var carWheelComp, out var rigidBodyComponent))
         {
-            _rigidBodySystem.ApplyRelativeTorque(new Entity<RigidBodyComponent>(uid, rigidBodyComponent), carWheelComp.Velocity);
+            var ent = new Entity<RigidBodyComponent>(uid, rigidBodyComponent);
+            if(carWheelComp.IsBreaking)
+            {
+                // Only wheels marked as braking lock up. The rest simply coast: no engine
+                // torque is applied while the brake is held.
+                if(carWheelComp.HasBreaking)
+                {
+                    _rigidBodySystem.ApplyRelativeTorque(ent,
+                        -_rigidBodySystem.GetRelativeTorque(ent));
+                }
+            }
+            else
+                _rigidBodySystem.ApplyRelativeTorque(ent, carWheelComp.Velocity);
+            
         }
     }
 }
@@ -190,6 +229,24 @@ public sealed class RotateWheelCarHandler(float direction, CarMovementSystem car
         foreach (var rotatingWheels in carComp.Wheels)
         {
             carSystem.RotateWheel(rotatingWheels, playerActiveCarRemoteControl.Car, rotSpeed);
+        }
+
+        return false;
+    }
+}
+
+
+public sealed class BreakWheelCarHandler(CarMovementSystem carSystem) : InputCmdHandler
+{
+    public override bool HandleCmdMessage(IEntityManager entManager, ICommonSession? session, IFullInputCmdMessage message)
+    {
+        if(!entManager.TryGetComponent<PlayerActiveCarRemoteControlComponent>(session?.AttachedEntity, out var playerActiveCarRemoteControl) ||
+           !entManager.TryGetComponent<CarComponent>(playerActiveCarRemoteControl.Car, out var carComp)) 
+            return false;
+        
+        foreach (var wheels in carComp.Wheels)
+        {
+            carSystem.DoBreakWheel(wheels, message.State is BoundKeyState.Down);
         }
 
         return false;

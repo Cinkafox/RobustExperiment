@@ -22,7 +22,7 @@
         offset: -8.25,7,-0.35
         scale: 0.3,0.3,0.3
     - type: RigidBody
-      # Высокое трение колёс даёт сцепление с полом и не даёт машине скользить боком.
+      # Трение в направлении качения: разгон и торможение.
       friction: 3
       restitution: 0
       density: 30
@@ -30,7 +30,12 @@
       shape:
         !type:CylinderShape
         radius: 0.5
-        height: 0.5      
+        height: 0.5
+    - type: LateralFriction
+      # Боковое трение вдоль оси колеса: машина не скользит вбок, но колесо
+      # по-прежнему свободно катится и разгоняется вдоль своего направления.
+      friction: 4
+      localAxis: 0,1,0
 
 # TODO: Надо найти оптимальные параметры для тестовой машинки
 - type: entity
@@ -61,6 +66,7 @@
         - entity: cylinder
           components:
             - type: CarWheel
+              hasBreaking: true
               direction: 0,1,0
               speed: 0
           bodyConstraint: !type:HingeConstraint
@@ -83,6 +89,7 @@
           components:
             - type: CarWheel
               direction: 0,-1,0
+              hasBreaking: true
               speed: 0
           bodyConstraint: !type:HingeConstraint
             localAnchorA: 1.35, 0, -1.3

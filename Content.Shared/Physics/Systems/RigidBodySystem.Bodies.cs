@@ -25,6 +25,9 @@ public sealed partial class RigidBodySystem
         public float InvInertia;
         public float Restitution;
         public float Friction;
+        public float LateralFriction;
+        public Vector3 LateralAxisLocal;
+        public Vector3 LateralAxisWorld;
         public Vector3 WorldPosition;
         public Quaternion WorldRotation;
         public Vector3 WorldScale;
@@ -71,6 +74,17 @@ public sealed partial class RigidBodySystem
             entry.Friction = body.Friction;
             entry.HasConstraints = _constraintBodies.Contains(uid);
             entry.ShapeType = body.Shape.GetType();
+
+            if (TryComp<LateralFrictionComponent>(uid, out var lateralFriction))
+            {
+                entry.LateralFriction = lateralFriction.Friction;
+                entry.LateralAxisLocal = lateralFriction.LocalAxis;
+            }
+            else
+            {
+                entry.LateralFriction = 0f;
+                entry.LateralAxisLocal = Vector3.Zero;
+            }
 
             // Dynamic predicted bodies are refreshed again by UpdateBroadphase
             // before the first collision pass.
@@ -125,6 +139,19 @@ public sealed partial class RigidBodySystem
         entry.WorldRotation = entry.Xform.WorldRotation;
         entry.WorldScale = entry.Xform.WorldScale;
         entry.Parent = entry.Xform.ParentUid;
+
+        if (entry.LateralFriction > 0f)
+        {
+            var lateralAxis = Vector3.Transform(entry.LateralAxisLocal, entry.WorldRotation);
+            entry.LateralAxisWorld = lateralAxis.LengthSquared() > 1e-8f
+                ? Vector3.Normalize(lateralAxis)
+                : Vector3.Zero;
+        }
+        else
+        {
+            entry.LateralAxisWorld = Vector3.Zero;
+        }
+
         entry.AabbExtents = GetAabbExtents(entry.Body.Shape, entry.WorldRotation, entry.WorldScale);
         entry.AabbMin = entry.WorldPosition - entry.AabbExtents;
         entry.AabbMax = entry.WorldPosition + entry.AabbExtents;

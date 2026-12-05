@@ -7,7 +7,16 @@ public sealed partial class RigidBodyComponent
     [DataField, AutoNetworkedField] public bool EnableAngularVelocity = true;
     
     [DataField, AutoNetworkedField] public Vector3 AngularVelocity = Vector3.Zero;
-    [ViewVariables(VVAccess.ReadOnly)] public Vector3 AngularForce => AngularVelocity * Mass;
+
+    /// <summary>
+    /// Angular momentum in world space. Applying its negative as a torque cancels the
+    /// body's angular velocity.
+    /// </summary>
+    [ViewVariables(VVAccess.ReadOnly)]
+    public Vector3 AngularForce =>
+        PhysType == PhysType.Dynamic
+            ? AngularVelocity * Inertia
+            : Vector3.Zero;
     
     [DataField] public float InertiaScale = 0.7f;
 

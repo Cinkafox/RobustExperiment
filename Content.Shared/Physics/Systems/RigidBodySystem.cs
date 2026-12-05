@@ -34,7 +34,19 @@ public sealed partial class RigidBodySystem : EntitySystem
 
         ApplyTorque(ent, worldTorque);
     }
+    
+    /// <summary>
+    /// Returns the body's current angular momentum in local space. Applying the negative of
+    /// this value with <see cref="ApplyRelativeTorque"/> cancels the body's angular velocity.
+    /// </summary>
+    public Vector3 GetRelativeTorque(Entity<RigidBodyComponent> ent)
+    {
+        var rotation = Comp<Transform3dComponent>(ent).LocalRotation;
+        var inverseRotation = Quaternion.Inverse(rotation);
+        var currentWorldTorque = ent.Comp.AngularForce;
 
+        return Vector3.Transform(currentWorldTorque, inverseRotation);
+    }
 
     public void ApplyTorque(Entity<RigidBodyComponent> ent, Vector3 torque)
     {

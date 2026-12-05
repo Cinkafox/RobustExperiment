@@ -7,6 +7,8 @@ public sealed partial class CarWheelComponent : Component
 {
     [DataField, AutoNetworkedField] public Vector3 Direction;
     [DataField, AutoNetworkedField] public float Speed;
+    [DataField, AutoNetworkedField] public bool HasBreaking;
+    [ViewVariables, AutoNetworkedField] public bool IsBreaking;
     [ViewVariables(VVAccess.ReadOnly)] public Vector3 Velocity => Direction * Speed;
 }
 

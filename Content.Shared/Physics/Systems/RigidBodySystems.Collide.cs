@@ -230,42 +230,46 @@ public sealed partial class RigidBodySystem
 
         var impulse = contact.Normal * impulseMagnitude;
 
-        var tangent = relativeVelocity - contact.Normal * velocityAlongNormal;
+        var lateralAxis = GetLateralAxis(in a, in b, contact.Normal);
 
-        if (tangent.LengthSquared() > 1e-6f)
+        if (lateralAxis != Vector3.Zero)
         {
-            tangent = Vector3.Normalize(tangent);
+            var lateralFriction = float.Max(a.LateralFriction, b.LateralFriction);
+            var forwardAxis = Vector3.Cross(contact.Normal, lateralAxis);
 
-            var raCrossT = Vector3.Cross(ra, tangent);
-            var rbCrossT = Vector3.Cross(rb, tangent);
+            if (forwardAxis.LengthSquared() > 1e-6f)
+            {
+                forwardAxis = Vector3.Normalize(forwardAxis);
 
-            var frictionDenom =
-                invMassA +
-                invMassB +
-                Vector3.Dot(raCrossT, raCrossT) * invInertiaA +
-                Vector3.Dot(rbCrossT, rbCrossT) * invInertiaB;
+                // Sideways grip: the wheel is not allowed to slide along its axle.
+                ApplyFrictionImpulse(
+                    ref a, ref b, ra, rb, lateralAxis,
+                    lateralFriction * impulseMagnitude,
+                    invMassA, invMassB, invInertiaA, invInertiaB,
+                    dynamicA, dynamicB);
 
-
-            var jt = -Vector3.Dot(relativeVelocity, tangent);
-
-            var frictionImpulse = jt / frictionDenom;
-
-            var maxFriction = friction * impulseMagnitude;
-            frictionImpulse = Math.Clamp(frictionImpulse, -maxFriction, maxFriction);
-
-            var frictionVector = tangent * frictionImpulse;
-
-            if (dynamicA)
-                bodyA.LinearVelocity -= frictionVector * invMassA;
-
-            if (dynamicB)
-                bodyB.LinearVelocity += frictionVector * invMassB;
-
-            contact.TangentImpulse += frictionVector;
-            contact.TangentImpulse = Vector3.Clamp(
-                contact.TangentImpulse,
-                new Vector3(-maxFriction),
-                new Vector3(maxFriction));
+                // Rolling/driving friction keeps using the regular coefficient so the wheel can
+                // still push the car forward.
+                ApplyFrictionImpulse(
+                    ref a, ref b, ra, rb, forwardAxis,
+                    friction * impulseMagnitude,
+                    invMassA, invMassB, invInertiaA, invInertiaB,
+                    dynamicA, dynamicB);
+            }
+            else
+            {
+                ApplyIsotropicFriction(
+                    ref a, ref b, ref contact, relativeVelocity, friction, impulseMagnitude,
+                    invMassA, invMassB, invInertiaA, invInertiaB,
+                    dynamicA, dynamicB);
+            }
+        }
+        else
+        {
+            ApplyIsotropicFriction(
+                ref a, ref b, ref contact, relativeVelocity, friction, impulseMagnitude,
+                invMassA, invMassB, invInertiaA, invInertiaB,
+                dynamicA, dynamicB);
         }
 
         contact.NormalImpulse += impulseMagnitude;
@@ -314,6 +318,136 @@ public sealed partial class RigidBodySystem
             xformB.SetLocalPositionNoDirty(xformB.LocalPosition + correction * invMassB);
             UpdateBodyPosition(ref b);
         }
+    }
+
+    private static Vector3 GetLateralAxis(in BodyCacheEntry a, in BodyCacheEntry b, Vector3 normal)
+    {
+        var axis = Vector3.Zero;
+        var bestFriction = 0f;
+
+        if (a.LateralFriction > bestFriction && a.LateralAxisWorld.LengthSquared() > 1e-8f)
+        {
+            axis = a.LateralAxisWorld;
+            bestFriction = a.LateralFriction;
+        }
+
+        if (b.LateralFriction > bestFriction && b.LateralAxisWorld.LengthSquared() > 1e-8f)
+        {
+            axis = b.LateralAxisWorld;
+            bestFriction = b.LateralFriction;
+        }
+
+        if (bestFriction <= 0f)
+            return Vector3.Zero;
+
+        // The axle has to lie in the contact plane to be usable as a friction direction.
+        axis -= normal * Vector3.Dot(axis, normal);
+        return axis.LengthSquared() > 1e-6f ? Vector3.Normalize(axis) : Vector3.Zero;
+    }
+
+    private static void ApplyFrictionImpulse(
+        ref BodyCacheEntry a,
+        ref BodyCacheEntry b,
+        Vector3 ra,
+        Vector3 rb,
+        Vector3 axis,
+        float maxImpulse,
+        float invMassA,
+        float invMassB,
+        float invInertiaA,
+        float invInertiaB,
+        bool dynamicA,
+        bool dynamicB)
+    {
+        if (maxImpulse <= 0f)
+            return;
+
+        var bodyA = a.Body;
+        var bodyB = b.Body;
+
+        var velA = bodyA.LinearVelocity + Vector3.Cross(bodyA.AngularVelocity, ra);
+        var velB = bodyB.LinearVelocity + Vector3.Cross(bodyB.AngularVelocity, rb);
+        var relativeVelocity = velB - velA;
+
+        var velocityAlongAxis = Vector3.Dot(relativeVelocity, axis);
+        if (MathF.Abs(velocityAlongAxis) < 1e-6f)
+            return;
+
+        var raCross = Vector3.Cross(ra, axis);
+        var rbCross = Vector3.Cross(rb, axis);
+
+        var denom =
+            invMassA +
+            invMassB +
+            Vector3.Dot(raCross, raCross) * invInertiaA +
+            Vector3.Dot(rbCross, rbCross) * invInertiaB;
+
+        if (denom < 1e-6f)
+            return;
+
+        var magnitude = Math.Clamp(-velocityAlongAxis / denom, -maxImpulse, maxImpulse);
+        var impulse = axis * magnitude;
+
+        if (dynamicA)
+            bodyA.LinearVelocity -= impulse * invMassA;
+
+        if (dynamicB)
+            bodyB.LinearVelocity += impulse * invMassB;
+    }
+
+    private static void ApplyIsotropicFriction(
+        ref BodyCacheEntry a,
+        ref BodyCacheEntry b,
+        ref ManifoldPoints contact,
+        Vector3 relativeVelocity,
+        float friction,
+        float normalImpulse,
+        float invMassA,
+        float invMassB,
+        float invInertiaA,
+        float invInertiaB,
+        bool dynamicA,
+        bool dynamicB)
+    {
+        var tangent = relativeVelocity - contact.Normal * Vector3.Dot(relativeVelocity, contact.Normal);
+        if (tangent.LengthSquared() <= 1e-6f)
+            return;
+
+        tangent = Vector3.Normalize(tangent);
+
+        var ra = contact.A - a.Xform.LocalPosition;
+        var rb = contact.B - b.Xform.LocalPosition;
+        var raCrossT = Vector3.Cross(ra, tangent);
+        var rbCrossT = Vector3.Cross(rb, tangent);
+
+        var frictionDenom =
+            invMassA +
+            invMassB +
+            Vector3.Dot(raCrossT, raCrossT) * invInertiaA +
+            Vector3.Dot(rbCrossT, rbCrossT) * invInertiaB;
+
+        if (frictionDenom < 1e-6f)
+            return;
+
+        var jt = -Vector3.Dot(relativeVelocity, tangent);
+        var frictionImpulse = jt / frictionDenom;
+
+        var maxFriction = friction * normalImpulse;
+        frictionImpulse = Math.Clamp(frictionImpulse, -maxFriction, maxFriction);
+
+        var frictionVector = tangent * frictionImpulse;
+
+        if (dynamicA)
+            a.Body.LinearVelocity -= frictionVector * invMassA;
+
+        if (dynamicB)
+            b.Body.LinearVelocity += frictionVector * invMassB;
+
+        contact.TangentImpulse += frictionVector;
+        contact.TangentImpulse = Vector3.Clamp(
+            contact.TangentImpulse,
+            new Vector3(-maxFriction),
+            new Vector3(maxFriction));
     }
 }
 
