@@ -22,7 +22,8 @@
         offset: -8.25,7,-0.35
         scale: 0.3,0.3,0.3
     - type: RigidBody
-      friction: 1
+      # Высокое трение колёс даёт сцепление с полом и не даёт машине скользить боком.
+      friction: 3
       restitution: 0
       density: 30
       rollingResistance: 1
@@ -48,6 +49,10 @@
         scale: 0.3,0.3,0.3
     - type: RigidBody
       density: 75
+      # Корпус не должен «прилипать» к полу и пружинить: трение о пол задаётся полом (1),
+      # а упругость убираем, чтобы машина не подпрыгивала на кочках.
+      friction: 0.8
+      restitution: 0
       shape:
         !type:BoxShape
         halfExtents: 2.6, 0.2, 0.7
@@ -102,6 +107,7 @@
     - type: RigidBody
       physType: Static
       friction: 1
+      restitution: 0
       shape:
         !type:PlaneShape
         distance: 1
