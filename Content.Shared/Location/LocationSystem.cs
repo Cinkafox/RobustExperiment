@@ -52,6 +52,8 @@ public sealed partial class LocationSystem : EntitySystem
     private EntityUid Spawn(LocationEntityEntry entity)
     {
         var ent = Spawn(entity.Entity);
+        EntityManager.AddComponents(ent, entity.Components);
+        
         _transform3dSystem.SetParent(ent, MapUid);
         _transform3dSystem.SetWorldPosition(ent, entity.Position);
         _transform3dSystem.SetWorldRotation(ent, entity.Rotation);

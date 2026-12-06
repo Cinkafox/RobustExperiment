@@ -155,6 +155,7 @@ public sealed partial class RigidBodySystem
         var rb = contact.B - xformB.LocalPosition;
 
 
+        // Keep bounce from the more elastic body, but prevent jitter on resting contacts below.
         var restitution = float.Max(a.Restitution, b.Restitution);
         var friction = float.Max(a.Friction, b.Friction);
 
@@ -208,103 +209,117 @@ public sealed partial class RigidBodySystem
 
         var velocityAlongNormal = Vector3.Dot(relativeVelocity, contact.Normal);
 
-        if (velocityAlongNormal > 0f) return;
-
-        var raCrossN = Vector3.Cross(ra, contact.Normal);
-        var rbCrossN = Vector3.Cross(rb, contact.Normal);
-
-        var angularFactor =
-            Vector3.Dot(raCrossN, raCrossN) * invInertiaA +
-            Vector3.Dot(rbCrossN, rbCrossN) * invInertiaB;
-
-        var impulseDenom =
-            invMassA +
-            invMassB +
-            angularFactor;
-
-        const float maxImpulse = 50f;
-
-        var impulseMagnitude = -(1f + restitution) * velocityAlongNormal;
-        impulseMagnitude /= impulseDenom;
-        impulseMagnitude = Math.Clamp(impulseMagnitude, 0f, maxImpulse);
-
-        var impulse = contact.Normal * impulseMagnitude;
-
-        var lateralAxis = GetLateralAxis(in a, in b, contact.Normal);
-
-        if (lateralAxis != Vector3.Zero)
+        // Only apply an impulse when bodies are moving into each other.
+        // Positional correction below still runs for separating (but overlapping) contacts,
+        // otherwise they can re-penetrate and cause visible bouncing/jitter.
+        if (velocityAlongNormal <= 0f)
         {
-            var lateralFriction = float.Max(a.LateralFriction, b.LateralFriction);
-            var forwardAxis = Vector3.Cross(contact.Normal, lateralAxis);
+            // Avoid tiny restitution bounces on resting/slow contacts.
+            if (velocityAlongNormal > -0.5f)
+                restitution = 0f;
 
-            if (forwardAxis.LengthSquared() > 1e-6f)
+            var raCrossN = Vector3.Cross(ra, contact.Normal);
+            var rbCrossN = Vector3.Cross(rb, contact.Normal);
+
+            var angularFactor =
+                Vector3.Dot(raCrossN, raCrossN) * invInertiaA +
+                Vector3.Dot(rbCrossN, rbCrossN) * invInertiaB;
+
+            var impulseDenom =
+                invMassA +
+                invMassB +
+                angularFactor;
+
+            if (impulseDenom > 1e-8f)
             {
-                forwardAxis = Vector3.Normalize(forwardAxis);
+                const float maxImpulse = 50f;
 
-                // Sideways grip: the wheel is not allowed to slide along its axle.
-                ApplyFrictionImpulse(
-                    ref a, ref b, ra, rb, lateralAxis,
-                    lateralFriction * impulseMagnitude,
-                    invMassA, invMassB, invInertiaA, invInertiaB,
-                    dynamicA, dynamicB);
+                var impulseMagnitude = -(1f + restitution) * velocityAlongNormal;
+                impulseMagnitude /= impulseDenom;
+                impulseMagnitude = Math.Clamp(impulseMagnitude, 0f, maxImpulse);
 
-                // Rolling/driving friction keeps using the regular coefficient so the wheel can
-                // still push the car forward.
-                ApplyFrictionImpulse(
-                    ref a, ref b, ra, rb, forwardAxis,
-                    friction * impulseMagnitude,
-                    invMassA, invMassB, invInertiaA, invInertiaB,
-                    dynamicA, dynamicB);
-            }
-            else
-            {
-                ApplyIsotropicFriction(
-                    ref a, ref b, ref contact, relativeVelocity, friction, impulseMagnitude,
-                    invMassA, invMassB, invInertiaA, invInertiaB,
-                    dynamicA, dynamicB);
+                var impulse = contact.Normal * impulseMagnitude;
+
+                var lateralAxis = GetLateralAxis(in a, in b, contact.Normal);
+
+                if (lateralAxis != Vector3.Zero)
+                {
+                    var lateralFriction = float.Max(a.LateralFriction, b.LateralFriction);
+                    var forwardAxis = Vector3.Cross(contact.Normal, lateralAxis);
+
+                    if (forwardAxis.LengthSquared() > 1e-6f)
+                    {
+                        forwardAxis = Vector3.Normalize(forwardAxis);
+
+                        // Sideways grip: the wheel is not allowed to slide along its axle.
+                        ApplyFrictionImpulse(
+                            ref a, ref b, ra, rb, lateralAxis,
+                            lateralFriction * impulseMagnitude,
+                            invMassA, invMassB, invInertiaA, invInertiaB,
+                            dynamicA, dynamicB);
+
+                        // Rolling/driving friction keeps using the regular coefficient so the wheel can
+                        // still push the car forward.
+                        ApplyFrictionImpulse(
+                            ref a, ref b, ra, rb, forwardAxis,
+                            friction * impulseMagnitude,
+                            invMassA, invMassB, invInertiaA, invInertiaB,
+                            dynamicA, dynamicB);
+                    }
+                    else
+                    {
+                        ApplyIsotropicFriction(
+                            ref a, ref b, ref contact, relativeVelocity, friction, impulseMagnitude,
+                            invMassA, invMassB, invInertiaA, invInertiaB,
+                            dynamicA, dynamicB);
+                    }
+                }
+                else
+                {
+                    ApplyIsotropicFriction(
+                        ref a, ref b, ref contact, relativeVelocity, friction, impulseMagnitude,
+                        invMassA, invMassB, invInertiaA, invInertiaB,
+                        dynamicA, dynamicB);
+                }
+
+                contact.NormalImpulse += impulseMagnitude;
+                contact.NormalImpulse =
+                    MathF.Max(0f, contact.NormalImpulse);
+
+                if (dynamicA)
+                {
+                    bodyA.LinearVelocity -= impulse * invMassA;
+
+                    if (bodyA.EnableAngularVelocity)
+                    {
+                        bodyA.AngularVelocity -=
+                            Vector3.Cross(ra, impulse) *
+                            invInertiaA;
+                    }
+                }
+
+                if (dynamicB)
+                {
+                    bodyB.LinearVelocity += impulse * invMassB;
+
+                    if (bodyB.EnableAngularVelocity)
+                    {
+                        bodyB.AngularVelocity +=
+                            Vector3.Cross(rb, impulse) *
+                            invInertiaB;
+                    }
+                }
             }
         }
-        else
-        {
-            ApplyIsotropicFriction(
-                ref a, ref b, ref contact, relativeVelocity, friction, impulseMagnitude,
-                invMassA, invMassB, invInertiaA, invInertiaB,
-                dynamicA, dynamicB);
-        }
 
-        contact.NormalImpulse += impulseMagnitude;
-        contact.NormalImpulse =
-            MathF.Max(0f, contact.NormalImpulse);
-
-        if (dynamicA)
-        {
-            bodyA.LinearVelocity -= impulse * invMassA;
-
-            if (bodyA.EnableAngularVelocity)
-            {
-                bodyA.AngularVelocity -=
-                    Vector3.Cross(ra, impulse) *
-                    invInertiaA;
-            }
-        }
-
-        if (dynamicB)
-        {
-            bodyB.LinearVelocity += impulse * invMassB;
-
-            if (bodyB.EnableAngularVelocity)
-            {
-                bodyB.AngularVelocity +=
-                    Vector3.Cross(rb, impulse) *
-                    invInertiaB;
-            }
-        }
-
-        const float correctionPercent = 0.05f;
-        const float slop = 0.03f;
+        const float correctionPercent = 1.0f;
+        const float slop = 0.01f;
 
         var invMassSum = invMassA + invMassB;
+        if (invMassSum <= 1e-8f)
+            return;
 
+        // Resolve penetration immediately to avoid visible sinking into walls/objects.
         var correction = MathF.Max(contact.Depth - slop, 0f) / invMassSum * correctionPercent * contact.Normal;
 
         if (dynamicA)

@@ -8,8 +8,178 @@
     - entity: floor
       position: 0,-2,0
     - entity: testConstr
-      position: 0,3,35
+      position: 9,5,-14
     - entity: pistol
       position: 3,0,8
     - entity: sword
-      position: 5,0,8  
+      position: 5,0,8 
+    - position: 14.65,5,1.73 #ГОСПОДИ ПОМИЛУЙ ЭТИ СОЗДАНИЯ ЕБАННЫЕ СТЕНЫ! Мне плохо.... :< 
+      components:
+        - type: RigidBody
+          physType: Static
+          friction: 1
+          restitution: 0
+          density: 665
+          shape:
+            !type:BoxShape
+            halfExtents: 12, 8, 6     
+    - position: 15.2,5,22.96
+      components:
+        - type: RigidBody
+          physType: Static
+          friction: 1
+          restitution: 0
+          density: 665
+          shape:
+            !type:BoxShape
+            halfExtents: 11, 8, 6.5     
+    - position: 15.9,5,42.43
+      components:
+        - type: RigidBody
+          physType: Static
+          friction: 1
+          restitution: 0
+          density: 665
+          shape:
+            !type:BoxShape
+            halfExtents: 11, 8, 6.5   
+    - position: 0.56,5,42.6
+      components:
+        - type: RigidBody
+          physType: Static
+          friction: 1
+          restitution: 0
+          density: 665
+          shape:
+            !type:BoxShape
+            halfExtents: 4, 8, 2     
+    - position: -5.9,5,22.7
+      components:
+        - type: RigidBody
+          physType: Static
+          friction: 1
+          restitution: 0
+          density: 665
+          shape:
+            !type:BoxShape
+            halfExtents: 1.6, 8, 21         
+    - position: -4.48,5,-14.8
+      components:
+        - type: RigidBody
+          physType: Static
+          friction: 1
+          restitution: 0
+          density: 665
+          shape:
+            !type:BoxShape
+            halfExtents: 1.6, 8, 23  
+    - position: 11.8,5,-44.5
+      components:
+        - type: RigidBody
+          physType: Static
+          friction: 1
+          restitution: 0
+          density: 665
+          shape:
+            !type:BoxShape
+            halfExtents: 15.4, 8, 8  
+    - position: 29.7,5,-63.7
+      components:
+        - type: RigidBody
+          physType: Static
+          friction: 1
+          restitution: 0
+          density: 665
+          shape:
+            !type:BoxShape
+            halfExtents: 15.4, 8, 8  
+    - position: 83.4,5,-25
+      components:
+        - type: RigidBody
+          physType: Static
+          friction: 1
+          restitution: 0
+          density: 665
+          shape:
+            !type:BoxShape
+            halfExtents: 8.3, 8, 18  
+    - position: 61.13,5,-4.11
+      components:
+        - type: RigidBody
+          physType: Static
+          friction: 1
+          restitution: 0
+          density: 665
+          shape:
+            !type:BoxShape
+            halfExtents: 15.4, 8, 12.2        
+    - position: 60.47,5,32.5
+      components:
+        - type: RigidBody
+          physType: Static
+          friction: 1
+          restitution: 0
+          density: 665
+          shape:
+            !type:BoxShape
+            halfExtents: 15.4, 8, 15.9
+    - position: 51.137,5,13.13
+      components:
+        - type: RigidBody
+          physType: Static
+          friction: 1
+          restitution: 0
+          density: 665
+          shape:
+            !type:BoxShape
+            halfExtents: 2.12, 8, 4.9          
+    - position: 35.4,5,52.42
+      components:
+        - type: RigidBody
+          physType: Static
+          friction: 1
+          restitution: 0
+          density: 665
+          shape:
+            !type:BoxShape
+            halfExtents: 10.5, 8, 5 
+    - position: 76.7,5,-54.5
+      components:
+        - type: RigidBody
+          physType: Static
+          friction: 1
+          restitution: 0
+          density: 665
+          shape:
+            !type:BoxShape
+            halfExtents: 30.5, 8, 11.5       
+    - position: 19,5,-33.12
+      components:
+        - type: RigidBody
+          physType: Static
+          friction: 1
+          restitution: 0
+          density: 665
+          shape:
+            !type:BoxShape
+            halfExtents: 1.5, 8, 6.8        
+    - position: 19,5,-7.8
+      components:
+        - type: RigidBody
+          physType: Static
+          friction: 1
+          restitution: 0
+          density: 665
+          shape:
+            !type:BoxShape
+            halfExtents: 1.5, 8, 6.8 
+    - position: 2,5,0.19
+      components:
+        - type: RigidBody
+          physType: Static
+          friction: 1
+          restitution: 0
+          density: 665
+          shape:
+            !type:BoxShape
+            halfExtents: 8, 8, 1.5 

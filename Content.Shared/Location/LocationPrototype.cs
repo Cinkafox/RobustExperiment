@@ -19,5 +19,6 @@ public sealed partial class LocationEntityEntry
 {
     [DataField] public Vector3 Position = Vector3.Zero;
     [DataField] public EulerAngles Rotation = EulerAngles.Zero;
-    [DataField] public EntProtoId Entity;
+    [DataField] public EntProtoId? Entity;
+    [DataField] public ComponentRegistry Components = new();
 }

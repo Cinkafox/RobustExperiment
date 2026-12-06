@@ -24,7 +24,7 @@
     - type: RigidBody
       # Трение в направлении качения: разгон и торможение.
       friction: 3
-      restitution: 0
+      restitution: 0.1
       density: 30
       rollingResistance: 1
       shape:
@@ -55,9 +55,9 @@
     - type: RigidBody
       density: 75
       # Корпус не должен «прилипать» к полу и пружинить: трение о пол задаётся полом (1),
-      # а упругость убираем, чтобы машина не подпрыгивала на кочках.
+      # а упругость держим небольшой, чтобы был реалистичный отскок от стен без подпрыгивания.
       friction: 0.8
-      restitution: 0
+      restitution: 0.15
       shape:
         !type:BoxShape
         halfExtents: 2.6, 0.2, 0.7
@@ -123,6 +123,7 @@
         path: "/Models/ohfuck/yösoghfiösbge.obj"
         scale: 5,5,5
         offset: 5,0,0
+        
 - type: entity
   id: nyash
   components:
