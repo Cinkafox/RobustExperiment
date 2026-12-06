@@ -8,7 +8,7 @@
     - entity: floor
       position: 0,-2,0
     - entity: testConstr
-      position: 9,5,-14
+      position: 9,5,-16
     - entity: pistol
       position: 3,0,8
     - entity: sword
