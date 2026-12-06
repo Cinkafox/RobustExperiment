@@ -13,6 +13,13 @@ public sealed class ConstraintSystem : EntitySystem
             Log.Error("No rigid body component found for body " + bodyA);
             return;
         }
+
+        if (constraint is HingeConstraint hinge && !hinge.BaseInitialized)
+        {
+            hinge.BaseAxis = hinge.Axis;
+            hinge.BaseAxisB = hinge.AxisB;
+            hinge.BaseInitialized = true;
+        }
         
         var bodyAConstr = EnsureComp<ConstraintComponent>(bodyA);
         bodyAConstr.Constraints[bodyB] = constraint;

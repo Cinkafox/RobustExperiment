@@ -20,7 +20,6 @@ namespace Content.Shared.Car;
 public sealed partial class CarMovementSystem : EntitySystem
 {
     [Dependency] private RigidBodySystem _rigidBodySystem = default!;
-    [Dependency] private ConstraintSystem _constraintSystem = default!;
     [Dependency] private CameraSystem _cameraSystem = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private Transform3dSystem _transform3DSystem = default!;
@@ -131,9 +130,6 @@ public sealed partial class CarMovementSystem : EntitySystem
     
     public void DoBreakWheel(EntityUid wheelUid, bool doBreak)
     {
-        if (!_timing.IsFirstTimePredicted)
-            return;
-
         SetWheelBrake(wheelUid, doBreak);
     }
 
@@ -148,26 +144,34 @@ public sealed partial class CarMovementSystem : EntitySystem
 
     public void RotateWheel(EntityUid wheelUid, EntityUid carUid, float dir)
     {
-        if (!_timing.IsFirstTimePredicted)
-            return;
-
         if(!TryComp<CarWheelSteeringComponent>(wheelUid, out var steering)) 
             return;
-        if(!_constraintSystem.TryGetConstraint<HingeConstraint>(carUid, wheelUid, out var constraint)) 
+        if(!TryComp<ConstraintComponent>(carUid, out var constraintComp))
             return;
-        
-        var rotationMatrix = Matrix4x4.CreateRotationY((float)(steering.SteeringAngle * dir));
-            
-        constraint.Axis = Vector3.Transform(constraint.Axis, rotationMatrix);
-        constraint.AxisB = Vector3.Transform(constraint.AxisB, rotationMatrix);
-        _constraintSystem.UpdateConstraint(carUid);
+        if(!constraintComp.Constraints.TryGetValue(wheelUid, out var rawConstraint) ||
+           rawConstraint is not HingeConstraint constraint)
+            return;
+
+        steering.SteerDirection = Math.Clamp(steering.SteerDirection + dir, -1f, 1f);
+        Dirty(wheelUid, steering);
+
+        var rotationMatrix = Matrix4x4.CreateRotationY((float)(steering.SteeringAngle * steering.SteerDirection));
+        constraintComp.Constraints[wheelUid] = new HingeConstraint
+        {
+            LocalAnchorA = constraint.LocalAnchorA,
+            LocalAnchorB = constraint.LocalAnchorB,
+            Axis = Vector3.Transform(constraint.BaseAxis, rotationMatrix),
+            AxisB = Vector3.Transform(constraint.BaseAxisB, rotationMatrix),
+            BaseAxis = constraint.BaseAxis,
+            BaseAxisB = constraint.BaseAxisB,
+            BaseInitialized = true,
+        };
+
+        Dirty(carUid, constraintComp);
     }
 
     public void SpeedupWheel(EntityUid wheelUid, EntityUid carUid, float dir)
     {
-        if (!_timing.IsFirstTimePredicted)
-            return;
-
         if(!TryComp<CarWheelComponent>(wheelUid, out var wheel))
             return;
 

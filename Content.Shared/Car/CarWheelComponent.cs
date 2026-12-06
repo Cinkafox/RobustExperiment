@@ -16,6 +16,12 @@ public sealed partial class CarWheelComponent : Component
 public sealed partial class CarWheelSteeringComponent : Component
 {
     [DataField, AutoNetworkedField] public Angle SteeringAngle = Angle.FromDegrees(30);
+
+    /// <summary>
+    /// Current steering input in [-1; 1]. This is predicted/networked state instead of
+    /// mutating the hinge axes incrementally, which would desync during prediction replay.
+    /// </summary>
+    [ViewVariables, AutoNetworkedField] public float SteerDirection;
 }
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]

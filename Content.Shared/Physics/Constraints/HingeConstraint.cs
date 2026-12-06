@@ -16,6 +16,14 @@ public sealed partial class HingeConstraint : IBodyConstraint
     [DataField] public Vector3 Axis = Vector3.UnitX;
     [DataField] public Vector3 AxisB = Vector3.UnitX;
 
+    /// <summary>
+    /// Unmodified hinge axes captured when the constraint is first added. Steering rotates
+    /// these instead of the current axes so the operation is idempotent during prediction replay.
+    /// </summary>
+    [DataField] public Vector3 BaseAxis;
+    [DataField] public Vector3 BaseAxisB;
+    [DataField] public bool BaseInitialized;
+
     [NonSerialized] private const float Beta = 0.2f; // Baumgarte factor
 
     [NonSerialized] private Vector3 _rA, _rB;
