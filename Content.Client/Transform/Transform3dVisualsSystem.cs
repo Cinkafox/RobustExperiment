@@ -69,7 +69,7 @@ public sealed partial class Transform3dVisualsSystem : EntitySystem
         if (Quaternion.Dot(previous, current) < 0f)
             current = Quaternion.Negate(current);
 
-        var alpha = Math.Clamp(_timing.TickPhase, 0f, 1f);
+        var alpha = Math.Clamp(_timing.TickFraction, 0f, 1f);
 
         var position = Vector3.Lerp(pose.Previous.Position, pose.Current.Position, alpha);
         var rotation = Quaternion.Slerp(previous, current, alpha);
