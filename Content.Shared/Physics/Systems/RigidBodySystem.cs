@@ -86,6 +86,6 @@ public sealed partial class RigidBodySystem : EntitySystem
 
         RebuildBodyCache();
         PrepareNetSnapshots();
-        SimulateStep(frameTime, 8);
+        SimulateStep(frameTime, 16);
     }
 }

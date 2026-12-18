@@ -25,8 +25,10 @@
       # Трение в направлении качения: разгон и торможение.
       friction: 3
       restitution: 0.1
-      density: 12
+      density: 25
       rollingResistance: 1
+      collisionLayer: 4
+      collisionMask: 2
       shape:
         !type:CylinderShape
         radius: 0.5
@@ -53,7 +55,7 @@
         offset: 6.7,-0.4,7.8
         scale: 0.3,0.3,0.3
     - type: RigidBody
-      density: 120
+      density: 150
       # Корпус не должен «прилипать» к полу и пружинить: трение о пол задаётся полом (1),
       # а упругость держим небольшой, чтобы был реалистичный отскок от стен без подпрыгивания.
       friction: 0.8
@@ -115,6 +117,7 @@
       physType: Static
       friction: 1
       restitution: 0
+      collisionLayer: 2
       shape:
         !type:PlaneShape
         distance: 1

@@ -24,7 +24,7 @@ public sealed partial class HingeConstraint : IBodyConstraint
     [DataField] public Vector3 BaseAxisB;
     [DataField] public bool BaseInitialized;
 
-    [NonSerialized] private const float Beta = 0.2f; // Baumgarte factor
+    [NonSerialized] private const float Beta = 0.6f; // Baumgarte factor (stiffer hinge)
 
     [NonSerialized] private Vector3 _rA, _rB;
     [NonSerialized] private Vector3 _u, _v;

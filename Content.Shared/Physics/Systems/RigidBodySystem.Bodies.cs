@@ -12,7 +12,7 @@ public sealed partial class RigidBodySystem
     private SweepEntry[] _sweepEntries = Array.Empty<SweepEntry>();
     private readonly HashSet<EntityUid> _constraintBodies = new();
 
-    private struct BodyCacheEntry
+    internal struct BodyCacheEntry
     {
         public EntityUid Uid;
         public RigidBodyComponent Body;
@@ -28,6 +28,8 @@ public sealed partial class RigidBodySystem
         public float LateralFriction;
         public Vector3 LateralAxisLocal;
         public Vector3 LateralAxisWorld;
+        public int CollisionLayer;
+        public int CollisionMask;
         public Vector3 WorldPosition;
         public Quaternion WorldRotation;
         public Vector3 WorldScale;
@@ -72,6 +74,8 @@ public sealed partial class RigidBodySystem
             entry.InvInertia = entry.Dynamic ? body.InvInertia : 0f;
             entry.Restitution = body.Restitution;
             entry.Friction = body.Friction;
+            entry.CollisionLayer = body.CollisionLayer;
+            entry.CollisionMask = body.CollisionMask;
             entry.HasConstraints = _constraintBodies.Contains(uid);
             entry.ShapeType = body.Shape.GetType();
 
@@ -157,7 +161,7 @@ public sealed partial class RigidBodySystem
         entry.AabbMax = entry.WorldPosition + entry.AabbExtents;
     }
 
-    private static void UpdateBodyPosition(ref BodyCacheEntry entry)
+    internal static void UpdateBodyPosition(ref BodyCacheEntry entry)
     {
         entry.WorldPosition = entry.Xform.WorldPosition;
         entry.AabbMin = entry.WorldPosition - entry.AabbExtents;

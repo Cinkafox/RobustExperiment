@@ -216,9 +216,10 @@ public sealed class BoxBoxCollider : ICollider<BoxShape, BoxShape>
         // Clamp penetration depth
         var penetrationDepth = MathF.Min(minOverlap, MaxDepth);
 
-        // Find contact points (approximate - use clipping for production)
-        var contactA = FindBoxSupportPoint(a, -collisionNormal);
-        var contactB = FindBoxSupportPoint(b, collisionNormal);
+        // Use face-center contacts instead of a single corner support point.
+        // This greatly reduces unwanted torque/jitter for box-on-box (e.g. small cube on big cube).
+        var contactA = FindBoxSupportFacePoint(a, -collisionNormal, b.Position);
+        var contactB = FindBoxSupportFacePoint(b, collisionNormal, a.Position);
 
         // Midpoint between contacts as representative contact point
         var avgContact = (contactA + contactB) * 0.5f;
@@ -258,6 +259,42 @@ public sealed class BoxBoxCollider : ICollider<BoxShape, BoxShape>
         );
 
         // Transform to world space
+        return box.Position + box.RotateVector(localPoint);
+    }
+
+    private static Vector3 FindBoxSupportFacePoint(
+        TransformedPhysicShape<BoxShape> box,
+        Vector3 direction,
+        Vector3 towardCenter)
+    {
+        // Pick the support face most aligned with direction, then project the other box center
+        // onto that face (clamped) to get a stable contact point (avoids corner torque).
+        var localDir = box.RotateConjugate(direction);
+        var extents = box.GetBoxHalfExtents();
+        var absX = MathF.Abs(localDir.X);
+        var absY = MathF.Abs(localDir.Y);
+        var absZ = MathF.Abs(localDir.Z);
+
+        var localPoint = box.RotateConjugate(towardCenter - box.Position);
+        if (absX >= absY && absX >= absZ)
+        {
+            localPoint.X = MathF.Sign(localDir.X) * extents.X;
+            localPoint.Y = Math.Clamp(localPoint.Y, -extents.Y, extents.Y);
+            localPoint.Z = Math.Clamp(localPoint.Z, -extents.Z, extents.Z);
+        }
+        else if (absY >= absZ)
+        {
+            localPoint.Y = MathF.Sign(localDir.Y) * extents.Y;
+            localPoint.X = Math.Clamp(localPoint.X, -extents.X, extents.X);
+            localPoint.Z = Math.Clamp(localPoint.Z, -extents.Z, extents.Z);
+        }
+        else
+        {
+            localPoint.Z = MathF.Sign(localDir.Z) * extents.Z;
+            localPoint.X = Math.Clamp(localPoint.X, -extents.X, extents.X);
+            localPoint.Y = Math.Clamp(localPoint.Y, -extents.Y, extents.Y);
+        }
+
         return box.Position + box.RotateVector(localPoint);
     }
 }

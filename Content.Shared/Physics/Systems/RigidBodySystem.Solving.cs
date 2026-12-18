@@ -233,8 +233,16 @@ public sealed partial class RigidBodySystem
             ApplyGlobalForces(stepDt);
             IntegrateVelocities(stepDt);
             PrepareConstraints(stepDt);
+
+            // Resolve contacts once, then iterate constraints so constrained assemblies (e.g. car)
+            // settle without multiplying positional correction.
             ResolveCollisions();
-            SolveConstraints(stepDt);
+            const int solverIterations = 4;
+            for (var j = 0; j < solverIterations; j++)
+            {
+                SolveConstraints(stepDt);
+            }
+
             UpdateGroundStates();
             IntegratePositions(stepDt);
         }
