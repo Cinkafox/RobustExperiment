@@ -207,10 +207,14 @@ public sealed class DrawingHandle3d : IDisposable
 
         foreach (var clippedTriangle in ClippingInstance.Clipping)
         {
+            // Ground-like surfaces use the farthest depth so they don't pop over
+            // entities standing on them. Other faces use centroid depth to avoid
+            // large meshes (walls/buildings) being sorted by a single near corner,
+            // which made characters/entities render behind them.
             if (MathF.Abs(clippedTriangle.Normal.Y) >= GroundNormalY)
                 clippedTriangle.Triangle.SetViewSpaceZToFarthest();
             else
-                clippedTriangle.Triangle.SetViewSpaceZToNearest();
+                clippedTriangle.Triangle.SetViewSpaceZToCentroid();
 
             clippedTriangle.Triangle.Transform(ProjectionMatrix);
 

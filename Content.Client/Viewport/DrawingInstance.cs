@@ -32,7 +32,7 @@ public sealed class DrawingInstance
 
     public DrawingInstance(IPrototypeManager prototypeManager)
     {
-        ShaderInstance = prototypeManager.Index<ShaderPrototype>("ZDepthShader").InstanceUnique();
+        ShaderInstance = prototypeManager.Index<ShaderPrototype>("ModelLitShader").InstanceUnique();
         ShadersPool = new SimplePool<ShaderInstance>(1024*128, () => ShaderInstance.Duplicate(), true);
 
         FillArrays(ref DrawVertex3dBuffer, () => new Vector3());

@@ -27,6 +27,11 @@ public sealed class Triangle : IEnumerable<Vector4>
         ViewSpaceZ = Math.Min(p1.Z, Math.Min(p2.Z, p3.Z));
     }
 
+    public void SetViewSpaceZToCentroid()
+    {
+        ViewSpaceZ = (p1.Z + p2.Z + p3.Z) * (1.0f / 3.0f);
+    }
+
     public void Transform(Matrix4x4 matrix4)
     {
         p1 = Vector4.Transform(p1, matrix4);

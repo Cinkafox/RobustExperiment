@@ -1,7 +1,7 @@
 ﻿- type: shader
-  id: ZDepthShader
+  id: ModelLitShader
   kind: source
-  path: "/Textures/Shaders/zbuff.swsl"
+  path: "/Textures/Shaders/model_lit.swsl"
 
 - type: shader
   id: SkyShader
